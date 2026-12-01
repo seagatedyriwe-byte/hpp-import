@@ -570,7 +570,10 @@
   let pickIdx = -1;
 
   // kolom yang artinya sama di kedua kalkulator
-  const SHARED = ["E","W","Z","X","Y","P","A","B","M","N"];
+  const SHARED = ["E","W","Z","X","Y","P","A"];
+  // B/M/N (dimensi) dan J (berat) beda arti: pcs = produk, karton = karton.
+  // Jadi hanya dipindahkan kalau sumber dan tujuannya sejenis.
+  const SAME_ONLY = ["B","M","N","J"];
 
   function openPicker(i){
     pickIdx = i;
@@ -588,12 +591,12 @@
     const out = {};
     SHARED.forEach(f=>{ if(d[f]!==undefined && d[f]!=="") out[f] = d[f]; });
     if(src === dst){
-      if(d.J!==undefined) out.J = d.J;                 // satuan sama, ikut
+      SAME_ONLY.forEach(f=>{ if(d[f]!==undefined && d[f]!=="") out[f] = d[f]; });
       if(dst==="karton" && d.L1!==undefined) out.L1 = d.L1;
     }else if(dst==="karton"){
       out.L1 = 1;                                      // karton tidak punya L1 di entri pcs
     }
-    return out;                                        // J sengaja tidak ikut antar-jenis: gr/pcs ≠ kg/karton
+    return out;                                        // antar-jenis: dimensi + berat sengaja dikosongkan
   }
 
   $("#pick").addEventListener("click", e=>{
@@ -619,7 +622,7 @@
     }
 
     if(src !== dst){
-      toast("Dimuat ke " + (dst==="pcs"?"Pcs":"Karton") + ". Berat tidak ikut karena satuannya beda (" + (dst==="pcs"?"kg/karton → gr/pcs":"gr/pcs → kg/karton") + ").");
+      toast("Dimuat ke " + (dst==="pcs"?"Pcs":"Karton") + ". Dimensi dan berat dikosongkan karena sumbernya beda jenis (" + (dst==="pcs"?"karton → produk":"produk → karton") + ").");
     }else{
       toast("Dimuat ke kalkulator " + (dst==="pcs"?"Pcs":"Karton") + ". Tekan Simpan untuk membuat entri baru.");
     }
