@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>Kalkulator HPP Impor — Pcs &amp; Karton</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#0f172a; --muted:#6b7280;
+    --line:#e5e7eb; --accent:#2563eb; --accent2:#0ea5e9;
+    --good:#059669; --warn:#b45309; --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; padding-bottom:48px;
+  }
+  header{
+    position:sticky; top:0; z-index:20;
+    background:linear-gradient(135deg,#0f172a,#1e3a8a);
+    color:#fff; padding:14px 16px 0; box-shadow:0 4px 20px rgba(15,23,42,.18);
+  }
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:#38bdf8;box-shadow:0 0 0 4px rgba(56,189,248,.25)}
+  .brand h1{font-size:16px; margin:0; font-weight:650; letter-spacing:.2px}
+  .brand p{margin:0; font-size:11.5px; color:#c7d2fe}
+  nav{display:flex; gap:6px; overflow-x:auto; padding-bottom:0; scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{
+    flex:0 0 auto; background:transparent; border:0; color:#c7d2fe;
+    padding:10px 14px; font-size:13px; font-weight:600; border-radius:10px 10px 0 0;
+    cursor:pointer; white-space:nowrap;
+  }
+  nav button[aria-selected="true"]{background:var(--bg); color:var(--ink)}
+  main{max-width:820px; margin:0 auto; padding:16px 14px 0}
+  .page{display:none; animation:fade .18s ease}
+  .page.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:16px; margin-bottom:14px;
+  }
+  .card h2{
+    font-size:11px; text-transform:uppercase; letter-spacing:.9px; color:var(--muted);
+    margin:0 0 12px; font-weight:700;
+  }
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .grid.one{grid-template-columns:1fr}
+  .grid.four{grid-template-columns:repeat(2,1fr)}
+  @media(min-width:620px){
+    .grid{grid-template-columns:repeat(3,1fr)}
+    .grid.one{grid-template-columns:1fr}
+    .grid.four{grid-template-columns:repeat(4,1fr)}
+  }
+  label{display:block; font-size:12px; color:var(--muted); margin-bottom:5px; font-weight:600}
+  .field .hint{font-size:10.5px; color:#9ca3af; margin-top:4px; display:block}
+  input[type="text"]{
+    width:100%; padding:11px 12px; font-size:15px; color:var(--ink);
+    border:1px solid var(--line); border-radius:11px; background:#fbfcfe;
+    font-variant-numeric:tabular-nums; transition:border-color .15s, box-shadow .15s;
+  }
+  input[type="text"]:focus{
+    outline:none; border-color:var(--accent); background:#fff;
+    box-shadow:0 0 0 3px rgba(37,99,235,.12);
+  }
+  .actions{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+  button.btn{
+    border:0; border-radius:11px; padding:12px 16px; font-size:14px; font-weight:650;
+    cursor:pointer; font-family:inherit; flex:1 1 auto; min-width:120px;
+  }
+  .btn.primary{background:var(--accent); color:#fff}
+  .btn.primary:active{background:#1d4ed8}
+  .btn.ghost{background:#eef2ff; color:#3730a3}
+  .btn.ghost:active{background:#e0e7ff}
+  .btn.soft{background:#f1f5f9; color:#334155}
+  .btn.danger{background:#fef2f2; color:#b91c1c}
+  .result{background:linear-gradient(135deg,#0f172a,#1e3a8a); color:#fff; border:0}
+  .result h2{color:#a5b4fc}
+  .row{
+    display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+    padding:8px 0; border-bottom:1px solid rgba(255,255,255,.08); font-size:13.5px;
+  }
+  .row:last-of-type{border-bottom:0}
+  .row span{color:#c7d2fe}
+  .row b{font-variant-numeric:tabular-nums; font-weight:600; white-space:nowrap}
+  .big{
+    margin-top:12px; padding:14px; border-radius:13px; background:rgba(255,255,255,.08);
+    display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
+  }
+  .big .lbl{font-size:12px; color:#a5b4fc; font-weight:600}
+  .big .val{font-size:20px; font-weight:750; font-variant-numeric:tabular-nums}
+  .big .val.small{font-size:17px}
+  .tag{
+    display:inline-block; font-size:10.5px; font-weight:700; padding:3px 8px; border-radius:999px;
+    background:rgba(56,189,248,.18); color:#7dd3fc; letter-spacing:.3px;
+  }
+  .tag.ok{background:rgba(16,185,129,.18); color:#6ee7b7}
+  .tablewrap{overflow-x:auto; margin:0 -4px}
+  table{border-collapse:collapse; width:100%; font-size:12.5px; min-width:640px}
+  th,td{padding:9px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line)}
+  th{font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); text-align:right; background:#f8fafc; font-weight:700}
+  th:first-child,td:first-child{text-align:left}
+  td.num{font-variant-numeric:tabular-nums}
+  td.name{font-weight:600; max-width:180px; overflow:hidden; text-overflow:ellipsis}
+  .mini{border:0; background:#eef2ff; color:#3730a3; font-size:11.5px; font-weight:650; padding:6px 10px; border-radius:8px; cursor:pointer; font-family:inherit}
+  .mini.del{background:#fef2f2; color:#b91c1c}
+  @media(max-width:619px){
+    table{min-width:0; width:100%}
+    thead{display:none}
+    tbody,tr,td{display:block; width:100%}
+    tr{
+      border:1px solid var(--line); border-radius:13px; padding:10px 12px; margin-bottom:10px;
+      background:#fbfcfe;
+    }
+    td{
+      border:0; padding:3px 0; text-align:right; display:flex; justify-content:space-between;
+      align-items:baseline; gap:12px; white-space:normal;
+    }
+    td::before{
+      content:attr(data-label); color:var(--muted); font-size:11px; font-weight:650;
+      letter-spacing:.2px; text-align:left; flex:0 0 auto;
+    }
+    td.name{font-weight:700; font-size:13.5px; max-width:none}
+    td.act{justify-content:flex-end; gap:8px; padding-top:8px; margin-top:6px; border-top:1px solid var(--line)}
+    td.act::before{content:""}
+    td.hide-empty:empty{display:none}
+  }
+  .empty{padding:26px 10px; text-align:center; color:var(--muted); font-size:13px}
+  .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
+  .toolbar .btn{flex:0 0 auto; min-width:0; padding:10px 14px; font-size:12.5px}
+  footer{max-width:820px; margin:0 auto; padding:6px 16px 0; color:#9ca3af; font-size:11.5px; line-height:1.6}
+  .toast{
+    position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px);
+    background:#0f172a; color:#fff; padding:11px 16px; border-radius:11px; font-size:13px;
+    opacity:0; pointer-events:none; transition:.22s; z-index:50; max-width:88vw; text-align:center;
+  }
+  .toast.show{opacity:1; transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="dot"></div>
+    <div>
+      <h1>Kalkulator HPP Impor</h1>
+      <p>Pcs &amp; Karton · dari database Ninox</p>
+    </div>
+  </div>
+  <nav id="nav">
+    <button data-page="pcs" aria-selected="true">Impor per Pcs</button>
+    <button data-page="karton" aria-selected="false">Impor per Karton</button>
+    <button data-page="riwayat" aria-selected="false">Riwayat</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ PCS ============ -->
+  <section class="page active" id="page-pcs">
+    <div class="card">
+      <h2>Nilai Barang</h2>
+      <div class="grid">
+        <div class="field" style="grid-column:1/-1">
+          <label for="p_E">Nama Produk</label>
+          <input id="p_E" type="text" placeholder="mis. Timer DC 12v" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="p_W">Harga Produk (¥/$)</label>
+          <input id="p_W" type="text" inputmode="decimal" placeholder="15">
+        </div>
+        <div class="field">
+          <label for="p_Z">Jumlah Produk (pcs)</label>
+          <input id="p_Z" type="text" inputmode="decimal" placeholder="100">
+        </div>
+        <div class="field">
+          <label for="p_X">Ongkir China (¥/$)</label>
+          <input id="p_X" type="text" inputmode="decimal" placeholder="34">
+        </div>
+        <div class="field">
+          <label for="p_Y">Kurs (Rp)</label>
+          <input id="p_Y" type="text" inputmode="decimal" placeholder="2850">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tarif Forwarder</h2>
+      <div class="grid">
+        <div class="field">
+          <label for="p_P">Domestik (Rp/kg)</label>
+          <input id="p_P" type="text" inputmode="decimal" placeholder="8500">
+        </div>
+        <div class="field">
+          <label for="p_A">Internasional (Rp/cbm)</label>
+          <input id="p_A" type="text" inputmode="decimal" placeholder="5405700">
+          <span class="hint">Dihitung minimum 0,1 cbm</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dimensi &amp; Berat</h2>
+      <div class="grid four">
+        <div class="field"><label for="p_B">Panjang (cm)</label><input id="p_B" type="text" inputmode="decimal" placeholder="6,8"></div>
+        <div class="field"><label for="p_M">Lebar (cm)</label><input id="p_M" type="text" inputmode="decimal" placeholder="6,8"></div>
+        <div class="field"><label for="p_N">Tinggi (cm)</label><input id="p_N" type="text" inputmode="decimal" placeholder="4,4"></div>
+        <div class="field"><label for="p_J">Berat (gr/pcs)</label><input id="p_J" type="text" inputmode="decimal" placeholder="85"></div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" data-clear="pcs">CE</button>
+        <button class="btn primary" data-save="pcs">Simpan</button>
+      </div>
+    </div>
+
+    <div class="card result">
+      <h2>Perkiraan Modal</h2>
+      <div class="row"><span>Nama</span><b id="p_o_name">—</b></div>
+      <div class="row"><span>Jumlah Order</span><b id="p_o_qty">—</b></div>
+      <div class="row"><span>Volume</span><b id="p_o_vol">—</b></div>
+      <div class="row"><span>Berat Total</span><b id="p_o_weight">—</b></div>
+      <div class="row"><span>Tarif Domestik</span><b id="p_o_dom">—</b></div>
+      <div class="row"><span>Tarif Internasional</span><b id="p_o_int">—</b></div>
+      <div class="row"><span>Total Produk+Ongkir China</span><b id="p_o_goods">—</b></div>
+      <div class="big">
+        <div><div class="lbl">Akumulasi Total Akhir</div><div class="val" id="p_o_total">Rp0</div></div>
+        <div style="text-align:right"><div class="lbl">Modal per pcs</div><div class="val small" id="p_o_unit">Rp0</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ KARTON ============ -->
+  <section class="page" id="page-karton">
+    <div class="card">
+      <h2>Nilai Barang</h2>
+      <div class="grid">
+        <div class="field" style="grid-column:1/-1">
+          <label for="k_E">Nama Produk</label>
+          <input id="k_E" type="text" placeholder="mis. Timer DC 12v" autocomplete="off">
+        </div>
+        <div class="field"><label for="k_W">Harga Produk (¥/$)</label><input id="k_W" type="text" inputmode="decimal" placeholder="15"></div>
+        <div class="field"><label for="k_Z">Jumlah Produk (pcs)</label><input id="k_Z" type="text" inputmode="decimal" placeholder="100"></div>
+        <div class="field"><label for="k_X">Ongkir China (¥/$)</label><input id="k_X" type="text" inputmode="decimal" placeholder="34"></div>
+        <div class="field"><label for="k_L1">Jumlah Karton</label><input id="k_L1" type="text" inputmode="decimal" placeholder="1"></div>
+        <div class="field"><label for="k_Y">Kurs (Rp)</label><input id="k_Y" type="text" inputmode="decimal" placeholder="2850"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tarif Forwarder</h2>
+      <div class="grid">
+        <div class="field"><label for="k_P">Domestik (Rp/kg)</label><input id="k_P" type="text" inputmode="decimal" placeholder="8500"></div>
+        <div class="field">
+          <label for="k_A">Internasional (Rp/cbm)</label>
+          <input id="k_A" type="text" inputmode="decimal" placeholder="5405700">
+          <span class="hint">Dihitung minimum 0,1 cbm</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Dimensi &amp; Berat Karton</h2>
+      <div class="grid four">
+        <div class="field"><label for="k_B">Panjang (cm)</label><input id="k_B" type="text" inputmode="decimal" placeholder="35,5"></div>
+        <div class="field"><label for="k_M">Lebar (cm)</label><input id="k_M" type="text" inputmode="decimal" placeholder="28,5"></div>
+        <div class="field"><label for="k_N">Tinggi (cm)</label><input id="k_N" type="text" inputmode="decimal" placeholder="23"></div>
+        <div class="field"><label for="k_J">Berat (kg/karton)</label><input id="k_J" type="text" inputmode="decimal" placeholder="8,5"></div>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" data-clear="karton">CE</button>
+        <button class="btn soft" data-copy="karton">Salin Teks</button>
+        <button class="btn primary" data-save="karton">Simpan</button>
+      </div>
+    </div>
+
+    <div class="card result">
+      <h2>Perkiraan Modal</h2>
+      <div class="row"><span>Nama</span><b id="k_o_name">—</b></div>
+      <div class="row"><span>Jumlah Order</span><b id="k_o_qty">—</b></div>
+      <div class="row"><span>Volume</span><b id="k_o_vol">—</b></div>
+      <div class="row"><span>Berat Total</span><b id="k_o_weight">—</b></div>
+      <div class="row"><span>Tarif Domestik</span><b id="k_o_dom">—</b></div>
+      <div class="row"><span>Tarif Internasional</span><b id="k_o_int">—</b></div>
+      <div class="row"><span>Total Produk+Ongkir China</span><b id="k_o_goods">—</b></div>
+      <div class="big">
+        <div><div class="lbl">Akumulasi Total Akhir</div><div class="val" id="k_o_total">Rp0</div></div>
+        <div style="text-align:right"><div class="lbl">Modal per pcs</div><div class="val small" id="k_o_unit">Rp0</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RIWAYAT ============ -->
+  <section class="page" id="page-riwayat">
+    <div class="toolbar">
+      <button class="btn soft" id="btn-export">Unduh Data (JSON)</button>
+      <button class="btn soft" id="btn-import">Impor Data</button>
+      <input type="file" id="file-import" accept="application/json" hidden>
+    </div>
+
+    <div class="card">
+      <h2>Riwayat Pcs</h2>
+      <div class="tablewrap">
+        <table id="tbl-pcs">
+          <thead><tr>
+            <th>No.</th><th>Nama Produk</th><th>Harga</th><th>Ongkir</th><th>Qty</th>
+            <th>Kurs</th><th>Domestik</th><th>Internasional</th><th>Dim (cm)</th><th>Berat</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty-pcs">Belum ada riwayat tersimpan.</div>
+    </div>
+
+    <div class="card">
+      <h2>Riwayat Karton</h2>
+      <div class="tablewrap">
+        <table id="tbl-karton">
+          <thead><tr>
+            <th>No.</th><th>Nama Produk</th><th>Harga</th><th>Ongkir</th><th>Qty</th><th>Karton</th>
+            <th>Kurs</th><th>Domestik</th><th>Internasional</th><th>Dim (cm)</th><th>Berat</th><th></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty-karton">Belum ada riwayat tersimpan.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Data tersimpan di perangkat ini (localStorage), bukan di server. Gunakan <b>Unduh Data</b> untuk
+  memindahkan riwayat ke perangkat lain. Perhitungan mengikuti formula database asli, termasuk
+  minimum 0,1 cbm pada tarif internasional.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- data awal: hasil ekstraksi backup Ninox ---------- */
+  const SEED = {
+    pcs: [
+      {A:"Timer DC 12v",B:15,C:34,D:100,E:2850,F:8500,G:5405700,H:6.8,I:6.8,J:4.4,K:85},
+      {A:"Fishing LED 12v",B:17.8,C:25,D:100,E:2850,F:8500,G:5405700,H:6.5,I:6.5,J:12,K:145},
+      {A:"Lithium Charger 12 Slot",B:33,C:23,D:50,E:2850,F:8500,G:5405700,H:25,I:12.3,J:3.4,K:365},
+      {A:"Kesing Torpedo 1s&2s",B:2.5,C:26,D:200,E:2873.85,F:8500,G:4887423.08,H:5.2,I:5,J:20,K:77.5},
+      {A:"Kesing Lampu 10\" IP68",B:2.8,C:10,D:24,E:18000,F:8500,G:4887423.08,H:30,I:11.5,J:11.5,K:710}
+    ],
+    karton: [
+      {A:"Fishing Led 12v",N:17.8,O:25,P:100,L:1,Q:2850,R:8500,S:5405700,T:50,U:35,V:35,W:14.5},
+      {A:"Kesing Lampu 10\" IP68",N:2.8,O:10,P:24,L:1,Q:18000,R:8500,S:4887423.08,T:62,U:42,V:32,W:17},
+      {A:"Lithium Charger 10 Slot",N:21.5,O:49.3,P:60,L:1,Q:2850,R:8500,S:5405700,T:43,U:43,V:41.5,W:21},
+      {A:"Timer DC 12v",N:14,O:40,P:100,L:1,Q:2850,R:8500,S:5405700,T:35.5,U:28.5,V:23,W:8.5}
+    ]
+  };
+
+  const KEY = "hpp-import-v1";
+  let db = load();
+
+  function load(){
+    try{
+      const raw = localStorage.getItem(KEY);
+      if(raw){
+        const o = JSON.parse(raw);
+        return {pcs:Array.isArray(o.pcs)?o.pcs:[], karton:Array.isArray(o.karton)?o.karton:[]};
+      }
+    }catch(e){ /* storage rusak / mode privat: pakai seed */ }
+    return {pcs:SEED.pcs.slice(), karton:SEED.karton.slice()};
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); }
+    catch(e){ toast("Gagal menyimpan: penyimpanan browser diblokir."); }
+  }
+
+  /* ---------- util ---------- */
+  const $ = s => document.querySelector(s);
+  function num(v){
+    if(v===null||v===undefined) return 0;
+    const s = String(v).trim().replace(/\s|Rp|¥|\$/gi,"");
+    if(!s) return 0;
+    // terima "6,8" maupun "6.8" dan "1.234,5"
+    let t = s;
+    if(t.includes(",") && t.includes(".")){
+      t = t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g,"").replace(",",".") : t.replace(/,/g,"");
+    }else if(t.includes(",")){
+      t = t.replace(",",".");
+    }
+    const n = parseFloat(t);
+    return isFinite(n) ? n : 0;
+  }
+  function thousands(x, dec){
+    const neg = x < 0; x = Math.abs(x);
+    const f = x.toFixed(dec===undefined?0:dec).split(".");
+    f[0] = f[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    return (neg?"-":"") + f.join(",");
+  }
+  const rp  = x => "Rp" + thousands(x, 0);
+  const rp2 = x => "Rp" + thousands(x, 2);
+  const n1  = x => thousands(x, 1);
+  const n2  = x => thousands(x, 2);
+  const n4  = x => thousands(x, 4);
+  function toast(msg){
+    const t = $("#toast");
+    t.textContent = msg; t.classList.add("show");
+    clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"), 2200);
+  }
+
+  /* ---------- hitung (formula Ninox) ---------- */
+  // Pcs:  T = ((B*M)*N/1e6)*Z ; K1 = J*Z/1000 ; U = P*K1
+  //       B1 = vol<0,1 ? 0,1*A : vol*A ; C1 = ((W*Z)+X)*Y ; E1 = U+B1+C1 ; D1 = E1/Z
+  function calcPcs(v){
+    const vol = ((v.B*v.M)*v.N/1e6)*v.Z;
+    const berat = (v.J*v.Z)/1000;
+    const dom = v.P*berat;
+    const intl = vol < 0.1 ? 0.1*v.A : vol*v.A;
+    const goods = ((v.W*v.Z)+v.X)*v.Y;
+    const total = dom+intl+goods;
+    return {vol, berat, dom, intl, goods, total, unit: v.Z ? total/v.Z : 0};
+  }
+  // Karton: T = ((B*M)*N/1e6)*L1 ; K1 = J*L1 ; sisanya sama
+  function calcKarton(v){
+    const vol = ((v.B*v.M)*v.N/1e6)*v.L1;
+    const berat = v.J*v.L1;
+    const dom = v.P*berat;
+    const intl = vol < 0.1 ? 0.1*v.A : vol*v.A;
+    const goods = ((v.W*v.Z)+v.X)*v.Y;
+    const total = dom+intl+goods;
+    return {vol, berat, dom, intl, goods, total, unit: v.Z ? total/v.Z : 0};
+  }
+
+  /* ---------- bind halaman kalkulator ---------- */
+  const PCS_FIELDS = ["E","W","Z","X","Y","P","A","B","M","N","J"];
+  const KTN_FIELDS = ["E","W","Z","X","L1","Y","P","A","B","M","N","J"];
+
+  function readForm(prefix, fields){
+    const o = {};
+    fields.forEach(f=>{ o[f] = $(`#${prefix}_${f}`).value; });
+    return o;
+  }
+  function valuesPcs(){
+    const r = readForm("p", PCS_FIELDS);
+    return {E:r.E, W:num(r.W), Z:num(r.Z), X:num(r.X), Y:num(r.Y), P:num(r.P),
+            A:num(r.A), B:num(r.B), M:num(r.M), N:num(r.N), J:num(r.J)};
+  }
+  function valuesKarton(){
+    const r = readForm("k", KTN_FIELDS);
+    return {E:r.E, W:num(r.W), Z:num(r.Z), X:num(r.X), L1:num(r.L1)||1, Y:num(r.Y), P:num(r.P),
+            A:num(r.A), B:num(r.B), M:num(r.M), N:num(r.N), J:num(r.J)};
+  }
+
+  function renderPcs(){
+    const v = valuesPcs(), c = calcPcs(v);
+    $("#p_o_name").textContent  = v.E || "—";
+    $("#p_o_qty").textContent   = v.Z ? n1(v.Z)+" pcs" : "—";
+    $("#p_o_vol").textContent   = n4(c.vol)+" cbm";
+    $("#p_o_weight").textContent= n2(c.berat)+" kg";
+    $("#p_o_dom").textContent   = rp2(c.dom);
+    $("#p_o_int").textContent   = rp2(c.intl);
+    $("#p_o_goods").textContent = rp2(c.goods);
+    $("#p_o_total").textContent = rp2(c.total);
+    $("#p_o_unit").textContent  = rp2(c.unit)+" / pcs";
+  }
+  function renderKarton(){
+    const v = valuesKarton(), c = calcKarton(v);
+    $("#k_o_name").textContent  = v.E || "—";
+    $("#k_o_qty").textContent   = v.Z ? n1(v.Z)+" pcs" : "—";
+    $("#k_o_vol").textContent   = n4(c.vol)+" cbm";
+    $("#k_o_weight").textContent= n2(c.berat)+" kg";
+    $("#k_o_dom").textContent   = rp2(c.dom);
+    $("#k_o_int").textContent   = rp2(c.intl);
+    $("#k_o_goods").textContent = rp2(c.goods);
+    $("#k_o_total").textContent = rp2(c.total);
+    $("#k_o_unit").textContent  = rp2(c.unit)+" / pcs";
+  }
+
+  PCS_FIELDS.forEach(f=>$("#p_"+f).addEventListener("input", renderPcs));
+  KTN_FIELDS.forEach(f=>$("#k_"+f).addEventListener("input", renderKarton));
+
+  function clearForm(prefix, fields){
+    fields.forEach(f=>{ $(`#${prefix}_${f}`).value = ""; });
+    if(prefix==="k") $("#k_L1").value = "1";
+  }
+  function setForm(prefix, fields, rec){
+    fields.forEach(f=>{
+      const val = rec[f];
+      $(`#${prefix}_${f}`).value = (val===undefined||val===null||val==="") ? "" : String(val).replace(".", ",");
+    });
+    if(prefix==="k" && !rec.L1) $("#k_L1").value = "1";
+  }
+
+  /* ---------- aksi ---------- */
+  document.querySelectorAll("[data-clear]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      if(b.dataset.clear==="pcs"){ clearForm("p", PCS_FIELDS); renderPcs(); }
+      else { clearForm("k", KTN_FIELDS); renderKarton(); }
+    });
+  });
+
+  document.querySelectorAll("[data-save]").forEach(b=>{
+    b.addEventListener("click", ()=>{
+      if(b.dataset.save==="pcs"){
+        const v = valuesPcs();
+        if(!v.E && !v.W && !v.Z){ toast("Isi dulu datanya sebelum menyimpan."); return; }
+        db.pcs.unshift({A:v.E, B:v.W, C:v.X, D:v.Z, E:v.Y, F:v.P, G:v.A, H:v.B, I:v.M, J:v.N, K:v.J});
+        save(); renderHistory(); clearForm("p", PCS_FIELDS); renderPcs();
+        toast("Tersimpan ke Riwayat Pcs.");
+      }else{
+        const v = valuesKarton();
+        if(!v.E && !v.W && !v.Z){ toast("Isi dulu datanya sebelum menyimpan."); return; }
+        db.karton.unshift({A:v.E, N:v.W, O:v.X, P:v.Z, L:v.L1, Q:v.Y, R:v.P, S:v.A, T:v.B, U:v.M, V:v.N, W:v.J});
+        save(); renderHistory(); clearForm("k", KTN_FIELDS); renderKarton();
+        toast("Tersimpan ke Riwayat Karton.");
+      }
+    });
+  });
+
+  document.querySelector("[data-copy]").addEventListener("click", ()=>{
+    const v = valuesKarton();
+    const txt = "*DATA PENGIRIMAN*\n\n"
+      + "*Nama Produk:* " + (v.E||"-") + "\n"
+      + "*Jumlah Produk:* " + (v.Z||0) + "\n\n"
+      + "*Berat:* " + (v.J||0) + "\n"
+      + "*Dimensi Karton:*\n"
+      + "- Panjang = " + (v.B||0) + "\n"
+      + "- Lebar = " + (v.M||0) + "\n"
+      + "- Tinggi = " + (v.N||0) + "\n"
+      + "*Jumlah Karton:* " + (v.L1||1) + "\n";
+    const done = ()=>toast("Teks disalin. Tempel di WhatsApp.");
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt, done));
+    }else fallbackCopy(txt, done);
+  });
+  function fallbackCopy(txt, done){
+    const ta = document.createElement("textarea");
+    ta.value = txt; ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); done(); }
+    catch(e){ toast("Perangkat tidak mengizinkan salin otomatis."); }
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- riwayat ---------- */
+  function renderHistory(){
+    const tbP = $("#tbl-pcs tbody"), tbK = $("#tbl-karton tbody");
+    tbP.innerHTML = ""; tbK.innerHTML = "";
+
+    db.pcs.forEach((r,i)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td data-label="No.">${i+1}</td>
+        <td class="name" data-label="Produk" title="${esc(r.A)}">${esc(r.A)||"—"}</td>
+        <td class="num" data-label="Harga">${thousands(r.B,0)}</td>
+        <td class="num" data-label="Ongkir">${thousands(r.C,0)}</td>
+        <td class="num" data-label="Qty">${thousands(r.D,1)}</td>
+        <td class="num" data-label="Kurs">${thousands(r.E,0)}</td>
+        <td class="num" data-label="Domestik">${thousands(r.F,0)}</td>
+        <td class="num" data-label="Internasional">${thousands(r.G,0)}</td>
+        <td class="num" data-label="Dimensi">${thousands(r.H,1)}×${thousands(r.I,1)}×${thousands(r.J,1)}</td>
+        <td class="num" data-label="Berat">${thousands(r.K,0)} gr</td>
+        <td class="act"><button class="mini" data-edit-pcs="${i}">Edit</button>
+            <button class="mini del" data-del-pcs="${i}">Hapus</button></td>`;
+      tbP.appendChild(tr);
+    });
+
+    db.karton.forEach((r,i)=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td data-label="No.">${i+1}</td>
+        <td class="name" data-label="Produk" title="${esc(r.A)}">${esc(r.A)||"—"}</td>
+        <td class="num" data-label="Harga">${thousands(r.N,2)}</td>
+        <td class="num" data-label="Ongkir">${thousands(r.O,2)}</td>
+        <td class="num" data-label="Qty">${thousands(r.P,1)}</td>
+        <td class="num" data-label="Karton">${thousands(r.L,1)}</td>
+        <td class="num" data-label="Kurs">${thousands(r.Q,0)}</td>
+        <td class="num" data-label="Domestik">${thousands(r.R,0)}</td>
+        <td class="num" data-label="Internasional">${thousands(r.S,0)}</td>
+        <td class="num" data-label="Dimensi">${thousands(r.T,1)}×${thousands(r.U,1)}×${thousands(r.V,1)}</td>
+        <td class="num" data-label="Berat">${thousands(r.W,2)} kg</td>
+        <td class="act"><button class="mini" data-edit-karton="${i}">Edit</button>
+            <button class="mini del" data-del-karton="${i}">Hapus</button></td>`;
+      tbK.appendChild(tr);
+    });
+
+    $("#empty-pcs").style.display    = db.pcs.length ? "none" : "block";
+    $("#empty-karton").style.display = db.karton.length ? "none" : "block";
+  }
+  function esc(s){
+    return String(s===undefined||s===null?"":s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+  }
+
+  document.addEventListener("click", e=>{
+    const t = e.target;
+    if(!(t instanceof HTMLElement)) return;
+    if(t.dataset.editPcs!==undefined){
+      const r = db.pcs[+t.dataset.editPcs];
+      setForm("p", PCS_FIELDS, r); renderPcs(); showPage("pcs");
+      toast("Data dimuat ke kalkulator. Klik Simpan untuk membuat baris baru.");
+    }
+    if(t.dataset.editKarton!==undefined){
+      const r = db.karton[+t.dataset.editKarton];
+      setForm("k", KTN_FIELDS, r); renderKarton(); showPage("karton");
+      toast("Data dimuat ke kalkulator. Klik Simpan untuk membuat baris baru.");
+    }
+    if(t.dataset.delPcs!==undefined){
+      if(confirm("Hapus baris riwayat ini?")){ db.pcs.splice(+t.dataset.delPcs,1); save(); renderHistory(); }
+    }
+    if(t.dataset.delKarton!==undefined){
+      if(confirm("Hapus baris riwayat ini?")){ db.karton.splice(+t.dataset.delKarton,1); save(); renderHistory(); }
+    }
+  });
+
+  /* ---------- ekspor / impor ---------- */
+  $("#btn-export").addEventListener("click", ()=>{
+    const blob = new Blob([JSON.stringify(db, null, 2)], {type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "hpp-import-data.json";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+    toast("File JSON diunduh.");
+  });
+  $("#btn-import").addEventListener("click", ()=>$("#file-import").click());
+  $("#file-import").addEventListener("change", e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ()=>{
+      try{
+        const o = JSON.parse(rd.result);
+        if(!Array.isArray(o.pcs) && !Array.isArray(o.karton)) throw new Error("format");
+        db = {pcs:Array.isArray(o.pcs)?o.pcs:[], karton:Array.isArray(o.karton)?o.karton:[]};
+        save(); renderHistory(); toast("Data berhasil diimpor.");
+      }catch(err){ toast("File tidak dikenali."); }
+    };
+    rd.readAsText(f);
+    e.target.value = "";
+  });
+
+  /* ---------- navigasi ---------- */
+  function showPage(name){
+    document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active", p.id==="page-"+name));
+    document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected", String(b.dataset.page===name)));
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll("#nav button").forEach(b=>{
+    b.addEventListener("click", ()=>showPage(b.dataset.page));
+  });
+
+  renderPcs(); renderKarton(); renderHistory();
+})();
+</script>
+</body>
+</html>
