@@ -119,6 +119,29 @@
   .toolbar .btn{flex:0 0 auto; min-width:0; padding:10px 14px; font-size:12.5px}
   footer{max-width:860px; margin:0 auto; padding:6px 16px 0; color:#9ca3af; font-size:11.5px; line-height:1.6}
   .credit{margin-top:14px; text-align:center; font-size:12.5px; font-weight:700; color:#94a3b8; letter-spacing:.3px}
+  .modal{
+    position:fixed; inset:0; z-index:60; display:none; align-items:flex-end; justify-content:center;
+    background:rgba(15,23,42,.55); padding:16px;
+  }
+  .modal.open{display:flex}
+  .modal .sheet{
+    width:100%; max-width:420px; background:#fff; border-radius:18px; padding:16px;
+    box-shadow:0 20px 50px rgba(15,23,42,.3); animation:up .2s ease;
+  }
+  @keyframes up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+  .modal h3{margin:0 0 4px; font-size:15px; font-weight:700}
+  .modal p.sub{margin:0 0 14px; font-size:12px; color:var(--muted); line-height:1.5}
+  .modal .opt{
+    width:100%; text-align:left; border:1px solid var(--line); background:#fbfcfe; color:var(--ink);
+    padding:13px 14px; border-radius:12px; font-size:14px; font-weight:650; cursor:pointer;
+    font-family:inherit; margin-bottom:8px;
+  }
+  .modal .opt span{display:block; font-size:11.5px; font-weight:500; color:var(--muted); margin-top:3px}
+  .modal .opt:active{background:#eef2ff}
+  .modal .cancel{
+    width:100%; border:0; background:transparent; color:var(--muted); font-size:13px;
+    font-weight:600; padding:10px; cursor:pointer; font-family:inherit;
+  }
   .toast{
     position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px);
     background:#0f172a; color:#fff; padding:11px 16px; border-radius:11px; font-size:13px;
@@ -299,6 +322,16 @@
   minimum 0,1 cbm pada tarif internasional.
   <div class="credit">Powered By Kak Ady Moe</div>
 </footer>
+
+<div class="modal" id="pick" role="dialog" aria-modal="true" aria-labelledby="pick-t">
+  <div class="sheet">
+    <h3 id="pick-t">Buka di kalkulator mana?</h3>
+    <p class="sub" id="pick-sub">Data hanya dipindahkan ke kolom yang sama. Kolom yang tidak ada dibiarkan kosong.</p>
+    <button class="opt" data-pick="pcs">Impor per Pcs<span>Harga per pcs · berat gr/pcs</span></button>
+    <button class="opt" data-pick="karton">Impor per Karton<span>Jumlah karton · berat kg/karton</span></button>
+    <button class="cancel" data-pick="batal">Batal</button>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -523,17 +556,72 @@
     if(!(t instanceof HTMLElement)) return;
 
     if(t.dataset.edit!==undefined){
-      const it = items[+t.dataset.edit];
-      if(!it) return;
-      const isPcs = it.src !== "karton";
-      fillForm(isPcs?"p":"k", isPcs?PCS_FIELDS:KTN_FIELDS, it.d || {});
-      showPage(isPcs?"pcs":"karton");
-      toast("Dimuat ke kalkulator " + (isPcs?"Pcs":"Karton") + ". Tekan Simpan untuk membuat entri baru.");
+      const i = +t.dataset.edit;
+      if(items[i]) openPicker(i);
     }
     if(t.dataset.del!==undefined){
       if(confirm("Hapus entri riwayat ini?")){
         items.splice(+t.dataset.del,1); persist(); renderHistory();
       }
+    }
+  });
+
+  /* ---------- pilih tujuan edit ---------- */
+  let pickIdx = -1;
+
+  // kolom yang artinya sama di kedua kalkulator
+  const SHARED = ["E","W","Z","X","Y","P","A","B","M","N"];
+
+  function openPicker(i){
+    pickIdx = i;
+    const it = items[i];
+    const asal = it.src === "karton" ? "Karton" : "Pcs";
+    const nm = (it.d && it.d.E) || "(tanpa nama)";
+    $("#pick-t").textContent = "Buka \"" + nm + "\" di mana?";
+    $("#pick-sub").textContent = "Entri ini tercatat sebagai " + asal + ". Pilih kalkulator tujuan: hanya kolom yang sama ikut dipindahkan, sisanya kosong.";
+    $("#pick").classList.add("open");
+  }
+  function closePicker(){ $("#pick").classList.remove("open"); pickIdx = -1; }
+
+  // pindahkan hanya kolom yang ada di tujuan dan artinya sama
+  function transfer(src, dst, d){
+    const out = {};
+    SHARED.forEach(f=>{ if(d[f]!==undefined && d[f]!=="") out[f] = d[f]; });
+    if(src === dst){
+      if(d.J!==undefined) out.J = d.J;                 // satuan sama, ikut
+      if(dst==="karton" && d.L1!==undefined) out.L1 = d.L1;
+    }else if(dst==="karton"){
+      out.L1 = 1;                                      // karton tidak punya L1 di entri pcs
+    }
+    return out;                                        // J sengaja tidak ikut antar-jenis: gr/pcs ≠ kg/karton
+  }
+
+  $("#pick").addEventListener("click", e=>{
+    const b = e.target.closest("[data-pick]");
+    if(!b) { if(e.target.id==="pick") closePicker(); return; }
+    const pilih = b.dataset.pick;
+    if(pilih==="batal" || pickIdx < 0){ closePicker(); return; }
+
+    const it = items[pickIdx];
+    const src = it.src === "karton" ? "karton" : "pcs";
+    const dst = pilih;
+    const d = transfer(src, dst, it.d || {});
+    closePicker();
+
+    if(dst==="pcs"){
+      clearForm("p", PCS_FIELDS);
+      fillForm("p", PCS_FIELDS, d);
+      showPage("pcs");
+    }else{
+      clearForm("k", KTN_FIELDS);
+      fillForm("k", KTN_FIELDS, d);
+      showPage("karton");
+    }
+
+    if(src !== dst){
+      toast("Dimuat ke " + (dst==="pcs"?"Pcs":"Karton") + ". Berat tidak ikut karena satuannya beda (" + (dst==="pcs"?"kg/karton → gr/pcs":"gr/pcs → kg/karton") + ").");
+    }else{
+      toast("Dimuat ke kalkulator " + (dst==="pcs"?"Pcs":"Karton") + ". Tekan Simpan untuk membuat entri baru.");
     }
   });
 
