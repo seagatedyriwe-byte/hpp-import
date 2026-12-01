@@ -98,39 +98,27 @@
   }
   .tag.pcs{background:#dbeafe; color:#1d4ed8}
   .tag.karton{background:#ede9fe; color:#6d28d9}
-  .tablewrap{overflow-x:auto; margin:0 -4px}
-  table{border-collapse:collapse; width:100%; font-size:12.5px; min-width:760px}
-  th,td{padding:9px 10px; text-align:right; white-space:nowrap; border-bottom:1px solid var(--line)}
-  th{font-size:10.5px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); background:#f8fafc; font-weight:700}
-  th:first-child,td:first-child{text-align:left}
-  td.num{font-variant-numeric:tabular-nums}
-  td.name{font-weight:600; max-width:190px; overflow:hidden; text-overflow:ellipsis}
-  .mini{border:0; background:#eef2ff; color:#3730a3; font-size:11.5px; font-weight:650; padding:6px 10px; border-radius:8px; cursor:pointer; font-family:inherit}
+  .list{display:flex; flex-direction:column; gap:8px}
+  .item{
+    display:flex; align-items:center; gap:9px; padding:11px 12px;
+    border:1px solid var(--line); border-radius:13px; background:#fbfcfe;
+  }
+  .item .nm{
+    flex:1 1 auto; min-width:0; font-size:13.5px; font-weight:650;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .item .mini{flex:0 0 auto}
+  .mini{border:0; background:#eef2ff; color:#3730a3; font-size:11.5px; font-weight:650; padding:7px 11px; border-radius:9px; cursor:pointer; font-family:inherit}
   .mini.del{background:#fef2f2; color:#b91c1c}
-  @media(max-width:619px){
-    table{min-width:0; width:100%}
-    thead{display:none}
-    tbody,tr,td{display:block; width:100%}
-    tr{
-      border:1px solid var(--line); border-radius:13px; padding:10px 12px; margin-bottom:10px;
-      background:#fbfcfe;
-    }
-    td{
-      border:0; padding:3px 0; text-align:right; display:flex; justify-content:space-between;
-      align-items:baseline; gap:12px; white-space:normal;
-    }
-    td::before{
-      content:attr(data-label); color:var(--muted); font-size:11px; font-weight:650;
-      letter-spacing:.2px; text-align:left; flex:0 0 auto;
-    }
-    td.name{font-weight:700; font-size:13.5px; max-width:none}
-    td.act{justify-content:flex-end; gap:8px; padding-top:8px; margin-top:6px; border-top:1px solid var(--line)}
-    td.act::before{content:""}
+  @media(max-width:419px){
+    .item{flex-wrap:wrap; row-gap:8px}
+    .item .nm{flex:1 0 100%; order:-1; white-space:normal}
   }
   .empty{padding:26px 10px; text-align:center; color:var(--muted); font-size:13px}
   .toolbar{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px}
   .toolbar .btn{flex:0 0 auto; min-width:0; padding:10px 14px; font-size:12.5px}
   footer{max-width:860px; margin:0 auto; padding:6px 16px 0; color:#9ca3af; font-size:11.5px; line-height:1.6}
+  .credit{margin-top:14px; text-align:center; font-size:12.5px; font-weight:700; color:#94a3b8; letter-spacing:.3px}
   .toast{
     position:fixed; left:50%; bottom:22px; transform:translate(-50%,20px);
     background:#0f172a; color:#fff; padding:11px 16px; border-radius:11px; font-size:13px;
@@ -163,11 +151,11 @@
       <div class="grid">
         <div class="field" style="grid-column:1/-1">
           <label for="p_E">Nama Produk</label>
-          <input id="p_E" type="text" placeholder="mis. Timer DC 12v" autocomplete="off">
+          <input id="p_E" type="text" placeholder="mis. Kabel USB 1 meter" autocomplete="off">
         </div>
         <div class="field">
           <label for="p_W">Harga Produk (¥/$)</label>
-          <input id="p_W" type="text" inputmode="decimal" placeholder="harga per pcs, mis. 15">
+          <input id="p_W" type="text" inputmode="decimal" placeholder="harga per pcs, mis. 10">
         </div>
         <div class="field">
           <label for="p_Z">Jumlah Produk (pcs)</label>
@@ -175,11 +163,11 @@
         </div>
         <div class="field">
           <label for="p_X">Ongkir China (¥/$)</label>
-          <input id="p_X" type="text" inputmode="decimal" placeholder="total ongkir, mis. 34">
+          <input id="p_X" type="text" inputmode="decimal" placeholder="total ongkir, mis. 20">
         </div>
         <div class="field">
           <label for="p_Y">Kurs (Rp)</label>
-          <input id="p_Y" type="text" inputmode="decimal" placeholder="¥1 = Rp, mis. 2850">
+          <input id="p_Y" type="text" inputmode="decimal" placeholder="¥1 = Rp, mis. 3000">
         </div>
       </div>
     </div>
@@ -189,11 +177,11 @@
       <div class="grid">
         <div class="field">
           <label for="p_P">Domestik (Rp/kg)</label>
-          <input id="p_P" type="text" inputmode="decimal" placeholder="mis. 8500">
+          <input id="p_P" type="text" inputmode="decimal" placeholder="mis. 10000">
         </div>
         <div class="field">
           <label for="p_A">Internasional (Rp/cbm)</label>
-          <input id="p_A" type="text" inputmode="decimal" placeholder="mis. 5405700">
+          <input id="p_A" type="text" inputmode="decimal" placeholder="mis. 5000000">
           <span class="hint">Dihitung minimum 0,1 cbm</span>
         </div>
       </div>
@@ -202,10 +190,10 @@
     <div class="card">
       <h2>Dimensi &amp; Berat</h2>
       <div class="grid four">
-        <div class="field"><label for="p_B">Panjang (cm)</label><input id="p_B" type="text" inputmode="decimal" placeholder="mis. 6,8"></div>
-        <div class="field"><label for="p_M">Lebar (cm)</label><input id="p_M" type="text" inputmode="decimal" placeholder="mis. 6,8"></div>
-        <div class="field"><label for="p_N">Tinggi (cm)</label><input id="p_N" type="text" inputmode="decimal" placeholder="mis. 4,4"></div>
-        <div class="field"><label for="p_J">Berat (gr/pcs)</label><input id="p_J" type="text" inputmode="decimal" placeholder="mis. 85"></div>
+        <div class="field"><label for="p_B">Panjang (cm)</label><input id="p_B" type="text" inputmode="decimal" placeholder="mis. 10"></div>
+        <div class="field"><label for="p_M">Lebar (cm)</label><input id="p_M" type="text" inputmode="decimal" placeholder="mis. 10"></div>
+        <div class="field"><label for="p_N">Tinggi (cm)</label><input id="p_N" type="text" inputmode="decimal" placeholder="mis. 5"></div>
+        <div class="field"><label for="p_J">Berat (gr/pcs)</label><input id="p_J" type="text" inputmode="decimal" placeholder="mis. 50"></div>
       </div>
       <div class="actions">
         <button class="btn ghost" data-clear="pcs">CE</button>
@@ -236,23 +224,23 @@
       <div class="grid">
         <div class="field" style="grid-column:1/-1">
           <label for="k_E">Nama Produk</label>
-          <input id="k_E" type="text" placeholder="mis. Timer DC 12v" autocomplete="off">
+          <input id="k_E" type="text" placeholder="mis. Kabel USB 1 meter" autocomplete="off">
         </div>
-        <div class="field"><label for="k_W">Harga Produk (¥/$)</label><input id="k_W" type="text" inputmode="decimal" placeholder="harga per pcs, mis. 15"></div>
+        <div class="field"><label for="k_W">Harga Produk (¥/$)</label><input id="k_W" type="text" inputmode="decimal" placeholder="harga per pcs, mis. 10"></div>
         <div class="field"><label for="k_Z">Jumlah Produk (pcs)</label><input id="k_Z" type="text" inputmode="decimal" placeholder="isi total, mis. 100"></div>
-        <div class="field"><label for="k_X">Ongkir China (¥/$)</label><input id="k_X" type="text" inputmode="decimal" placeholder="total ongkir, mis. 34"></div>
+        <div class="field"><label for="k_X">Ongkir China (¥/$)</label><input id="k_X" type="text" inputmode="decimal" placeholder="total ongkir, mis. 20"></div>
         <div class="field"><label for="k_L1">Jumlah Karton</label><input id="k_L1" type="text" inputmode="decimal" placeholder="mis. 1"></div>
-        <div class="field"><label for="k_Y">Kurs (Rp)</label><input id="k_Y" type="text" inputmode="decimal" placeholder="¥1 = Rp, mis. 2850"></div>
+        <div class="field"><label for="k_Y">Kurs (Rp)</label><input id="k_Y" type="text" inputmode="decimal" placeholder="¥1 = Rp, mis. 3000"></div>
       </div>
     </div>
 
     <div class="card">
       <h2>Tarif Forwarder</h2>
       <div class="grid">
-        <div class="field"><label for="k_P">Domestik (Rp/kg)</label><input id="k_P" type="text" inputmode="decimal" placeholder="mis. 8500"></div>
+        <div class="field"><label for="k_P">Domestik (Rp/kg)</label><input id="k_P" type="text" inputmode="decimal" placeholder="mis. 10000"></div>
         <div class="field">
           <label for="k_A">Internasional (Rp/cbm)</label>
-          <input id="k_A" type="text" inputmode="decimal" placeholder="mis. 5405700">
+          <input id="k_A" type="text" inputmode="decimal" placeholder="mis. 5000000">
           <span class="hint">Dihitung minimum 0,1 cbm</span>
         </div>
       </div>
@@ -261,10 +249,10 @@
     <div class="card">
       <h2>Dimensi &amp; Berat Karton</h2>
       <div class="grid four">
-        <div class="field"><label for="k_B">Panjang (cm)</label><input id="k_B" type="text" inputmode="decimal" placeholder="mis. 35,5"></div>
-        <div class="field"><label for="k_M">Lebar (cm)</label><input id="k_M" type="text" inputmode="decimal" placeholder="mis. 28,5"></div>
-        <div class="field"><label for="k_N">Tinggi (cm)</label><input id="k_N" type="text" inputmode="decimal" placeholder="mis. 23"></div>
-        <div class="field"><label for="k_J">Berat (kg/karton)</label><input id="k_J" type="text" inputmode="decimal" placeholder="mis. 8,5"></div>
+        <div class="field"><label for="k_B">Panjang (cm)</label><input id="k_B" type="text" inputmode="decimal" placeholder="mis. 10"></div>
+        <div class="field"><label for="k_M">Lebar (cm)</label><input id="k_M" type="text" inputmode="decimal" placeholder="mis. 10"></div>
+        <div class="field"><label for="k_N">Tinggi (cm)</label><input id="k_N" type="text" inputmode="decimal" placeholder="mis. 5"></div>
+        <div class="field"><label for="k_J">Berat (kg/karton)</label><input id="k_J" type="text" inputmode="decimal" placeholder="mis. 5"></div>
       </div>
       <div class="actions">
         <button class="btn ghost" data-clear="karton">CE</button>
@@ -299,16 +287,7 @@
 
     <div class="card">
       <h2>Semua Riwayat <span id="hcount" style="color:#9ca3af;font-weight:600"></span></h2>
-      <div class="tablewrap">
-        <table id="tbl-all">
-          <thead><tr>
-            <th>No.</th><th>Sumber</th><th>Nama Produk</th><th>Harga</th><th>Qty</th>
-            <th>Karton</th><th>Dimensi (cm)</th><th>Berat</th>
-            <th>Modal Akhir</th><th>Modal/pcs</th><th></th>
-          </tr></thead>
-          <tbody></tbody>
-        </table>
-      </div>
+      <div class="list" id="list-all"></div>
       <div class="empty" id="empty-all">Belum ada riwayat. Hitung di tab Pcs atau Karton, lalu tekan Simpan.</div>
     </div>
   </section>
@@ -318,6 +297,7 @@
   Data tersimpan di perangkat ini (localStorage), bukan di server. Gunakan <b>Unduh Data</b> untuk
   memindahkan riwayat ke perangkat lain. Perhitungan mengikuti formula database asli, termasuk
   minimum 0,1 cbm pada tarif internasional.
+  <div class="credit">Powered By Kak Ady Moe</div>
 </footer>
 
 <div class="toast" id="toast"></div>
@@ -516,30 +496,22 @@
     document.body.removeChild(ta);
   }
 
-  /* ---------- riwayat: satu tabel untuk Pcs dan Karton ---------- */
+  /* ---------- riwayat: daftar singkat Pcs + Karton ---------- */
   function renderHistory(){
-    const tb = $("#tbl-all tbody");
-    tb.innerHTML = "";
+    const box = $("#list-all");
+    box.innerHTML = "";
 
     items.forEach((it,i)=>{
       const isPcs = it.src !== "karton";
       const d = it.d || {};
-      const c = calc(it.src, d);
-      const tr = document.createElement("tr");
-      tr.innerHTML =
-        `<td data-label="No.">${i+1}</td>
-         <td data-label="Sumber"><span class="tag ${isPcs?"pcs":"karton"}">${isPcs?"Pcs":"Karton"}</span></td>
-         <td class="name" data-label="Produk" title="${esc(d.E)}">${esc(d.E)||"—"}</td>
-         <td class="num" data-label="Harga">${showNum(d.W)||"—"}</td>
-         <td class="num" data-label="Qty">${d.Z?qty(d.Z):"—"}</td>
-         <td class="num" data-label="Karton">${isPcs?"—":(d.L1?qty(d.L1):"—")}</td>
-         <td class="num" data-label="Dimensi">${showNum(d.B)||"?"}×${showNum(d.M)||"?"}×${showNum(d.N)||"?"}</td>
-         <td class="num" data-label="Berat">${isPcs?n2(c.berat)+" kg":n2(d.J)+" kg/ktn"}</td>
-         <td class="num" data-label="Modal Akhir">${rp(c.total)}</td>
-         <td class="num" data-label="Modal/pcs">${d.Z?rp(c.unit):"—"}</td>
-         <td class="act"><button class="mini" data-edit="${i}">Edit</button>
-             <button class="mini del" data-del="${i}">Hapus</button></td>`;
-      tb.appendChild(tr);
+      const row = document.createElement("div");
+      row.className = "item";
+      row.innerHTML =
+        `<span class="tag ${isPcs?"pcs":"karton"}">${isPcs?"Pcs":"Karton"}</span>
+         <span class="nm" title="${esc(d.E)}">${esc(d.E)||"(tanpa nama)"}</span>
+         <button class="mini" data-edit="${i}">Edit</button>
+         <button class="mini del" data-del="${i}">Hapus</button>`;
+      box.appendChild(row);
     });
 
     $("#empty-all").style.display = items.length ? "none" : "block";
